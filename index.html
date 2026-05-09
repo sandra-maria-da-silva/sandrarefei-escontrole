@@ -1,0 +1,303 @@
+export default function ControleSandraRefeicoes() {
+  const [pedidos, setPedidos] = React.useState([]);
+
+  const [formulario, setFormulario] = React.useState({
+    cliente: "",
+    almoco: "Almoço R$ 12",
+    entrega: "Entrega",
+    pagamento: "Pix",
+  });
+
+  function adicionarPedido() {
+    if (!formulario.cliente) {
+      alert("Digite o nome do cliente");
+      return;
+    }
+
+    const valor = formulario.almoco === "Almoço R$ 12" ? 12 : 15;
+    const taxa = formulario.entrega === "Entrega" ? 2 : 0;
+    const total = valor + taxa;
+
+    const novoPedido = {
+      id: Date.now(),
+      cliente: formulario.cliente,
+      almoco: formulario.almoco,
+      entrega: formulario.entrega,
+      pagamento: formulario.pagamento,
+      status: "Em preparo",
+      pago: false,
+      total,
+      horario: new Date().toLocaleTimeString("pt-BR"),
+    };
+
+    setPedidos([novoPedido, ...pedidos]);
+
+    setFormulario({
+      cliente: "",
+      almoco: "Almoço R$ 12",
+      entrega: "Entrega",
+      pagamento: "Pix",
+    });
+  }
+
+  function alterarStatus(id, status) {
+    setPedidos((lista) =>
+      lista.map((pedido) =>
+        pedido.id === id ? { ...pedido, status } : pedido
+      )
+    );
+  }
+
+  function alterarPagamento(id) {
+    setPedidos((lista) =>
+      lista.map((pedido) =>
+        pedido.id === id
+          ? { ...pedido, pago: !pedido.pago }
+          : pedido
+      )
+    );
+  }
+
+  function copiarPedido(pedido) {
+    const texto = `🍛 PEDIDO - SANDRA REFEIÇÕES
+
+👤 Cliente: ${pedido.cliente}
+🍽️ ${pedido.almoco}
+🚚 ${pedido.entrega}
+💳 ${pedido.pagamento}
+💰 Total: R$ ${pedido.total.toFixed(2)}
+📌 Status: ${pedido.status}
+${pedido.pago ? '✅ Pago' : '❌ Não Pago'}`;
+
+    navigator.clipboard.writeText(texto);
+
+    alert("Pedido copiado com sucesso!");
+  }
+
+  function imprimirPedido(pedido) {
+    const janela = window.open('', '', 'width=400,height=600');
+
+    janela.document.write(`
+      <html>
+        <head>
+          <title>Pedido</title>
+          <style>
+            body {
+              font-family: Arial;
+              padding: 20px;
+            }
+          </style>
+        </head>
+        <body>
+          <h2>SANDRA REFEIÇÕES</h2>
+          <hr />
+          <p><strong>Cliente:</strong> ${pedido.cliente}</p>
+          <p><strong>Almoço:</strong> ${pedido.almoco}</p>
+          <p><strong>Entrega:</strong> ${pedido.entrega}</p>
+          <p><strong>Pagamento:</strong> ${pedido.pagamento}</p>
+          <p><strong>Total:</strong> R$ ${pedido.total.toFixed(2)}</p>
+          <p><strong>Status:</strong> ${pedido.status}</p>
+          <p><strong>${pedido.pago ? 'PAGO' : 'NÃO PAGO'}</strong></p>
+          <hr />
+          <h3>Bom apetite 🍛</h3>
+        </body>
+      </html>
+    `);
+
+    janela.document.close();
+    janela.print();
+  }
+
+  const totalVendido = pedidos.reduce((acc, pedido) => acc + pedido.total, 0);
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-orange-100 via-yellow-50 to-orange-200 p-6">
+      <div className="max-w-7xl mx-auto">
+
+        <div className="bg-orange-600 text-white rounded-[35px] p-8 shadow-2xl mb-8 text-center">
+          <h1 className="text-5xl font-black">Sandra Refeições</h1>
+          <p className="mt-2 text-lg">
+            Controle de Produção 🍛
+          </p>
+        </div>
+
+        <div className="grid lg:grid-cols-3 gap-6">
+
+          <div className="bg-white rounded-[30px] shadow-2xl p-6 h-fit">
+            <h2 className="text-3xl font-black text-orange-700 mb-6">
+              Novo Pedido
+            </h2>
+
+            <div className="space-y-4">
+
+              <input
+                type="text"
+                placeholder="Nome do cliente"
+                value={formulario.cliente}
+                onChange={(e) =>
+                  setFormulario({
+                    ...formulario,
+                    cliente: e.target.value,
+                  })
+                }
+                className="w-full border-2 border-orange-200 rounded-2xl p-4"
+              />
+
+              <select
+                value={formulario.almoco}
+                onChange={(e) =>
+                  setFormulario({
+                    ...formulario,
+                    almoco: e.target.value,
+                  })
+                }
+                className="w-full border-2 border-orange-200 rounded-2xl p-4"
+              >
+                <option>Almoço R$ 12</option>
+                <option>Almoço R$ 15</option>
+              </select>
+
+              <select
+                value={formulario.entrega}
+                onChange={(e) =>
+                  setFormulario({
+                    ...formulario,
+                    entrega: e.target.value,
+                  })
+                }
+                className="w-full border-2 border-orange-200 rounded-2xl p-4"
+              >
+                <option>Entrega</option>
+                <option>Retirada</option>
+              </select>
+
+              <select
+                value={formulario.pagamento}
+                onChange={(e) =>
+                  setFormulario({
+                    ...formulario,
+                    pagamento: e.target.value,
+                  })
+                }
+                className="w-full border-2 border-orange-200 rounded-2xl p-4"
+              >
+                <option>Pix</option>
+                <option>Crédito</option>
+                <option>Débito</option>
+              </select>
+
+              <button
+                onClick={adicionarPedido}
+                className="w-full bg-gradient-to-r from-green-500 to-green-600 text-white font-bold p-5 rounded-2xl shadow-lg"
+              >
+                Adicionar Pedido
+              </button>
+
+            </div>
+          </div>
+
+          <div className="lg:col-span-2 space-y-6">
+
+            <div className="grid md:grid-cols-3 gap-4">
+
+              <div className="bg-white rounded-[30px] shadow-2xl p-6">
+                <p className="text-gray-500">Pedidos Hoje</p>
+                <h2 className="text-5xl font-black text-orange-700 mt-2">
+                  {pedidos.length}
+                </h2>
+              </div>
+
+              <div className="bg-white rounded-[30px] shadow-2xl p-6">
+                <p className="text-gray-500">Total Vendido</p>
+                <h2 className="text-4xl font-black text-green-600 mt-2">
+                  R$ {totalVendido.toFixed(2)}
+                </h2>
+              </div>
+
+              <div className="bg-white rounded-[30px] shadow-2xl p-6">
+                <p className="text-gray-500">Pagos</p>
+                <h2 className="text-4xl font-black text-blue-600 mt-2">
+                  {pedidos.filter((p) => p.pago).length}
+                </h2>
+              </div>
+
+            </div>
+
+            <div className="space-y-5">
+
+              {pedidos.map((pedido) => (
+                <div
+                  key={pedido.id}
+                  className="bg-white rounded-[30px] shadow-2xl p-6"
+                >
+                  <div className="flex flex-col lg:flex-row justify-between gap-6">
+
+                    <div>
+                      <h2 className="text-3xl font-black text-orange-700">
+                        {pedido.cliente}
+                      </h2>
+
+                      <div className="mt-3 space-y-1 text-lg text-gray-700">
+                        <p>🍛 {pedido.almoco}</p>
+                        <p>🚚 {pedido.entrega}</p>
+                        <p>💳 {pedido.pagamento}</p>
+                        <p>💰 Total: R$ {pedido.total.toFixed(2)}</p>
+                        <p>🕒 {pedido.horario}</p>
+                      </div>
+
+                      <div className="mt-4">
+                        <span className={`px-4 py-2 rounded-full text-white font-bold ${pedido.pago ? 'bg-green-500' : 'bg-red-500'}`}>
+                          {pedido.pago ? 'Pago' : 'Não Pago'}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col gap-3">
+
+                      <select
+                        value={pedido.status}
+                        onChange={(e) =>
+                          alterarStatus(pedido.id, e.target.value)
+                        }
+                        className="border-2 border-orange-200 rounded-2xl p-4"
+                      >
+                        <option>Em preparo</option>
+                        <option>Pronto</option>
+                        <option>Saiu para entrega</option>
+                        <option>Finalizado</option>
+                      </select>
+
+                      <button
+                        onClick={() => alterarPagamento(pedido.id)}
+                        className="bg-yellow-500 text-white font-bold p-4 rounded-2xl"
+                      >
+                        Alterar Pagamento
+                      </button>
+
+                      <button
+                        onClick={() => copiarPedido(pedido)}
+                        className="bg-green-500 text-white font-bold p-4 rounded-2xl"
+                      >
+                        Copiar Pedido
+                      </button>
+
+                      <button
+                        onClick={() => imprimirPedido(pedido)}
+                        className="bg-blue-500 text-white font-bold p-4 rounded-2xl"
+                      >
+                        Imprimir Pedido
+                      </button>
+
+                    </div>
+                  </div>
+                </div>
+              ))}
+
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  );
+}
